@@ -52,6 +52,28 @@ $ npm run build
 $ npm run dev
 ```
 
+### Schedule data
+
+The deployed app reads schedule files from this repository's own
+`static/data/` directory. It no longer requests schedule data from the
+original developer's website.
+
+To refresh a term locally, install Deno and run:
+
+```shell
+mkdir -p work static/data
+SCHEDULE_TERM=FA26 deno task schedule:update
+```
+
+The **Update UCSD schedule data** GitHub Action runs every Monday against the
+latest standard quarter published by UCSD and commits the generated files. It
+can also be started manually with another term code such as `WI27`.
+
+The scraper and compact-file converter were adapted from the MIT-licensed
+`SheepTester/uxdy` project. The initial FA26 files are a one-time migrated
+snapshot so the site keeps working during this change; subsequent updates are
+fetched directly from UCSD and hosted by this repository.
+
 Map image was made with [this tool](https://sheeptester.github.io/words-go-here/misc/ucsd-map.html) (zoom 17, x: -6 to 5, y: -6 to 5).
 Then, compress to a WebP with [Squoosh](https://squoosh.app/), quality 60.
 

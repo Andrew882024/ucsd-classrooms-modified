@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "deno_dom/": "https://deno.land/x/deno_dom@v0.1.36-alpha/",
+    "std/": "https://deno.land/std@0.180.0/"
+  },
+  "tasks": {
+    "schedule:scrape": "deno run --allow-net=act.ucsd.edu ./scripts/scheduleofclasses/scrape.ts $SCHEDULE_TERM > ./work/$SCHEDULE_TERM.tmp.json && mv ./work/$SCHEDULE_TERM.tmp.json ./work/$SCHEDULE_TERM.json",
+    "schedule:convert": "deno run --allow-read=./work/$SCHEDULE_TERM.json ./scripts/coursesToFile.ts $SCHEDULE_TERM abridged > ./static/data/classrooms-$SCHEDULE_TERM.txt && deno run --allow-read=./work/$SCHEDULE_TERM.json ./scripts/coursesToFile.ts $SCHEDULE_TERM > ./static/data/classrooms-$SCHEDULE_TERM-full.txt",
+    "schedule:update": "deno task schedule:scrape && deno task schedule:convert"
+  }
+}

@@ -1,4 +1,4 @@
-import { fetchLegacySchedule } from "./legacyScheduleSource";
+import { fetchSchedule } from "./scheduleSource";
 import {
   CourseFormatError,
   coursesFromFile,
@@ -36,7 +36,7 @@ export class TermCache {
     term: string,
     summer: boolean
   ): Promise<TermCourses | "unavailable"> {
-    const response = await fetchLegacySchedule(term);
+    const response = await fetchSchedule(term);
     if (response.ok) {
       try {
         return coursesFromFile(await response.text(), summer);
