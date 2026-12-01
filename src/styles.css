@@ -1314,6 +1314,30 @@ input[type="checkbox"]:checked:hover {
   margin-left: 0;
   border-radius: 50%;
 }
+.holiday-modal-body {
+  max-width: 560px;
+}
+.holiday-modal-content {
+  margin: 0 40px 40px;
+  font-family: var(--normal);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.holiday-modal-content p {
+  margin: 0 0 16px;
+}
+.holiday-modal-button {
+  display: block;
+  margin-left: auto;
+  padding: 10px 20px;
+  border-radius: 10px;
+  background-color: var(--button);
+  color: white;
+  font-family: var(--normal);
+}
+.holiday-modal-button:hover {
+  background-color: var(--button-hover);
+}
 @media (max-width: 700px) {
   .modal {
     padding: 0;
@@ -1334,6 +1358,14 @@ input[type="checkbox"]:checked:hover {
   }
   .modal-header .long {
     margin: 20px;
+  }
+  .holiday-modal-body {
+    min-height: unset;
+    margin: 20px;
+    border-radius: 20px;
+  }
+  .holiday-modal-content {
+    margin: 0 20px 20px;
   }
 }
 

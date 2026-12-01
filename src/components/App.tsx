@@ -34,6 +34,7 @@ import { BuildingPanel } from "./building/BuildingPanel";
 import { BuildingButton } from "./BuildingButton";
 import { ZoomableMap } from "./ZoomableMap";
 import { DateTimePanel } from "./date-time/DateTimePanel";
+import { HolidayModal } from "./HolidayModal";
 import { Link, navigate } from "./Link";
 import { ModalView, ResultModal } from "./search/ResultModal";
 import { SearchBar, State } from "./search/SearchBar";
@@ -129,7 +130,7 @@ export function App({ title }: AppProps) {
       : state && state.errors.length > 0
       ? displayError(state.errors)
       : state.holiday
-      ? `${state.holiday}!`
+      ? `UCSD is closed today for ${state.holiday}. No classes are scheduled. Select another date to view classroom availability.`
       : state.season === "WI"
       ? "Winter break."
       : state.season === "SP"
@@ -420,6 +421,7 @@ export function App({ title }: AppProps) {
       </div>
 
         <ResultModal view={modalView} open={modal !== null} />
+        <HolidayModal holiday={state?.holiday} />
         <div
           className={`corner ${
             buildingPanelVisible ? "bottom-panel-open" : ""
@@ -552,6 +554,8 @@ export function App({ title }: AppProps) {
             className={`notice ${noticeVisible ? "notice-visible" : ""} ${
               datePanelVisible ? "notice-date-open" : ""
             }`}
+            role="status"
+            aria-live="polite"
           >
             <span className="notice-text">{notice}</span>
           </p>
