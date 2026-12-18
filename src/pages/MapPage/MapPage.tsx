@@ -10,7 +10,7 @@ import { Term, TermCache, TermError } from "./lib/TermCache";
 import { ExplorerIntro } from "./components/BuildingPanel/BuildingExplorer/BuildingExplorer";
 import { hasIndoorLayout } from "./components/BuildingPanel/BuildingExplorer/manifest";
 import { ScheduleAvailability } from "./components/BuildingPanel/BuildingExplorer/roomStatus";
-import { CurrentTerm, getTerm, getTermId, Season, termCode } from "./lib/terms";
+import { CurrentTerm, getTerm, Season, termCode } from "./lib/terms";
 import { useLast } from "./lib/useLast";
 import { viewTermsEqual, OnView, viewFromUrl, viewToUrl, ViewWithTerm } from "./lib/View";
 import { Time } from "./lib/Time";
@@ -24,7 +24,6 @@ import { TimePicker, TimePickerButton } from "./components/TimePicker";
 import { HolidayModal } from "./components/HolidayModal";
 import { navigate } from "./components/shared/Link";
 import { Notice } from "./components/Notice";
-import { QuarterSwitcher } from "./components/QuarterSwitcher";
 import { ModalView, ResultModal } from "./components/SearchBar/ResultModal";
 import { SearchBar, State } from "./components/SearchBar/SearchBar";
 import { TermStatus } from "./components/TermStatus";
@@ -355,11 +354,6 @@ export function MapPage({ title }: MapPageProps) {
     // going back/forth will use courses from the wrong term
   }, [handleView_s, searchState]);
 
-  const currentTermId = getTermId(
-    moment.currentTerm.year,
-    moment.currentTerm.season
-  );
-
   return (
     <OnView.Provider value={handleView_s}>
       <MomentContext.Provider value={moment}>
@@ -415,12 +409,6 @@ export function MapPage({ title }: MapPageProps) {
           } ${datePanelVisible ? "date-panel-open" : ""}`}
         >
          
-          <QuarterSwitcher
-            currentTermId={currentTermId}
-            inQuarter={moment.currentTerm.current}
-            buildingCode={buildingCode}
-            room={room}
-          />
           <CurrentTime selectedRange={selectedRange} />
           <TermStatus statuses={state?.status} />
         </div>
