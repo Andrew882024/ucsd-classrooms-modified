@@ -283,7 +283,7 @@ options:
   --batch-size N      most sections per request (default 100; the server
                       allows 128)`
 
-/** The frontend reads schedule files from here (see src/lib/scheduleSource.ts). */
+/** The frontend reads schedule files from here (see src/pages/MapPage/lib/TermCache.ts). */
 const OUTPUT_DIR = new URL('../static/data/', import.meta.url)
 
 function fail (message: string): never {

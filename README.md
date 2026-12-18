@@ -162,7 +162,7 @@ with this scraper yet.
    deploy branch publishes them.
 
 No code change is needed for a new quarter: the site works out each quarter's
-dates in `src/lib/terms.ts` and loads `classrooms-<TERM>.txt` by name.
+dates in `src/pages/MapPage/lib/terms.ts` and loads `classrooms-<TERM>.txt` by name.
 
 Map image was made with [this tool](https://sheeptester.github.io/words-go-here/misc/ucsd-map.html) (zoom 17, x: -6 to 5, y: -6 to 5).
 Then, compress to a WebP with [Squoosh](https://squoosh.app/), quality 60.
