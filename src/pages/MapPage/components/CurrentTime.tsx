@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Day } from "../lib/Day";
+import { useMoment } from "../lib/moment-context";
 import { TimeRange } from "../lib/timeRange";
 
 /** Formats minutes since midnight as e.g. "2:30 PM". */
@@ -22,32 +22,44 @@ type CurrentTimeProps = {
 };
 
 /**
- * Shows the selected time range, or else the current San Diego time. The
- * clock ticks here so that only this component re-renders every second.
+ * Shows the moment the map is showing: the current San Diego time, or the
+ * date and time picked in the time picker. The clock ticks here so that only
+ * this component re-renders every second.
  */
 export function CurrentTime({ selectedRange }: CurrentTimeProps) {
+  const moment = useMoment();
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
+  // A dragged range only describes the map while it's on the shown day; after
+  // switching days the map shows the picked date at the picked time instead.
+  const range =
+    moment.type !== "now" &&
+    selectedRange &&
+    selectedRange.dayId === moment.date.id
+      ? selectedRange
+      : null;
+  const label =
+    moment.type === "now"
+      ? "Current Time · San Diego"
+      : range
+      ? "Selected Time Range"
+      : "Selected Time";
+  const date = moment.date.toString("en-US", { dateStyle: "short" });
+  const text =
+    moment.type === "now"
+      ? clockFormat.format(clock)
+      : range
+      ? `${date}, ${formatRangeTime(range.startMin)} – ${formatRangeTime(range.endMin)}`
+      : `${date}, ${formatRangeTime(+moment.time)}`;
+
   return (
     <div className="current-time-display">
-      <span className="current-time-label">
-        {selectedRange ? "Selected Time Range" : "Current Time · San Diego"}
-      </span>
-      {selectedRange ? (
-        <>
-          <strong>{Day.fromId(selectedRange.dayId).toString()}</strong>
-          <strong>
-            {formatRangeTime(selectedRange.startMin)} –{" "}
-            {formatRangeTime(selectedRange.endMin)}
-          </strong>
-        </>
-      ) : (
-        <strong>{clockFormat.format(clock)}</strong>
-      )}
+      <span className="current-time-label">{label}</span>
+      <strong>{text}</strong>
     </div>
   );
 }

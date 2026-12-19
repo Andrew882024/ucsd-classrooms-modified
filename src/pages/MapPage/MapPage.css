@@ -910,6 +910,9 @@ input[type="checkbox"]:checked:hover {
   top: 0;
   right: 0;
   margin: 20px;
+  /* Fixed so the box doesn't resize when the time text changes; fits the
+     longest range, e.g. "12/22/26, 10:30 AM – 11:30 AM" */
+  width: 260px;
   display: flex;
   flex-direction: column;
   background-color: var(--modal);
@@ -2403,6 +2406,7 @@ input[type="checkbox"]:checked:hover {
 .current-time-display strong {
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Mobile */
