@@ -21,7 +21,6 @@ import { BuildingButton } from "./components/Map/BuildingButton";
 import { CurrentTime } from "./components/CurrentTime";
 import { Map } from "./components/Map/Map";
 import { TimePicker, TimePickerButton } from "./components/TimePicker";
-import { HolidayModal } from "./components/HolidayModal";
 import { navigate } from "./components/shared/Link";
 import { Notice } from "./components/Notice";
 import { ModalView, ResultModal } from "./components/SearchBar/ResultModal";
@@ -467,7 +466,6 @@ export function MapPage({ title }: MapPageProps) {
         </div>
 
         <ResultModal view={modalView} open={modal !== null} />
-        <HolidayModal holiday={state?.holiday} />
         <div
           className={`corner ${
             buildingPanelVisible ? "bottom-panel-open" : ""

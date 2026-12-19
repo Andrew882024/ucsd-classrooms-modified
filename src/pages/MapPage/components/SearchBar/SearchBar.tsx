@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useMoment } from "../../lib/moment-context";
+import {
+  breakMessage,
+  holidayMessage,
+  noDataMessage,
+  offlineMessage,
+} from "../../lib/noScheduleMessages";
 import { Course } from "../../lib/section-types";
 import { Term } from "../../lib/TermCache";
 import { ClearIcon } from "../shared/CloseIcon";
@@ -331,29 +337,26 @@ export function SearchBar({
   const names = terms.map(({ year, quarter }) => termName(year, quarter));
 
   // Days with nothing to search: a holiday, a break between quarters, or a
-  // quarter we have no data for. Typing shows this instead of results.
-  const pickAnotherDate = "Use the time picker to choose another date.";
+  // quarter we have no data for. Typing shows this instead of results, with
+  // the same wording as the notice on the map.
   const holiday = moment.isHoliday ? moment.holidays[moment.date.id] : null;
-  const season = moment.currentTerm.season;
-  const breakName =
-    season === "WI" ? "winter break" : season === "SP" ? "spring break" : "summer break";
-  const noDataMessage = holiday
-    ? `${holiday} is a campus holiday, so there's no schedule for this day. ${pickAnotherDate}`
+  const situationMessage = holiday
+    ? holidayMessage(holiday)
     : terms.length === 0
-    ? `It's ${breakName}, so there's no schedule for this day. ${pickAnotherDate}`
+    ? breakMessage(moment.currentTerm.season)
     : loaded &&
       state.type === "loaded" &&
       state.data.courses.length === 0 &&
       state.offline.length === 0
-    ? `We don't have schedule data for ${names.join(" and ")}. ${pickAnotherDate}`
+    ? noDataMessage(names)
     : null;
 
   // What to say when there is data but the search finds nothing
   const emptyMessage =
     loaded && state.type === "loaded" && state.offline.length > 0
-      ? `Couldn't load schedules for ${names.join(" and ")}.`
+      ? offlineMessage(names)
       : `No results from ${names.join(" nor ")}.`;
-  const showingResults = showResults && query !== "" && (loaded || !!noDataMessage);
+  const showingResults = showResults && query !== "" && (loaded || !!situationMessage);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -441,8 +444,8 @@ export function SearchBar({
           </button>
         )}
       </label>
-      {showingResults && noDataMessage ? (
-        <p className="no-results">{noDataMessage}</p>
+      {showingResults && situationMessage ? (
+        <p className="no-results">{situationMessage}</p>
       ) : (
         loaded &&
         showResults && (

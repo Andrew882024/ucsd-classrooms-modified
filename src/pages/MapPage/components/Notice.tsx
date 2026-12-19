@@ -1,25 +1,25 @@
+import {
+  breakMessage,
+  holidayMessage,
+  noDataMessage,
+  offlineMessage,
+} from "../lib/noScheduleMessages";
 import { TermError } from "../lib/TermCache";
 import { Season, termName } from "../lib/terms";
 import { useLast } from "../lib/useLast";
 
 /**
- * Displays errors. This won't mention if a term is unavailable if the other
- * term failed to load.
+ * Explains load errors. A failed download is mentioned before a quarter that
+ * has no data.
  * @param errors - Guaranteed to be nonempty.
  */
 function displayError(errors: TermError[]): string {
-  const offlineErrors = errors
-    .filter(({ type }) => type === "offline")
-    .map(({ request: { year, quarter } }) => termName(year, quarter));
-  if (offlineErrors.length > 0) {
-    return `I couldn't load schedules for ${offlineErrors.join(
-      " and "
-    )}. Is ResNet failing you again?`;
-  } else {
-    return `Schedules aren't available for ${errors
-      .map(({ request: { year, quarter } }) => termName(year, quarter))
-      .join(" and ")}.`;
-  }
+  const names = (type: TermError["type"]) =>
+    errors
+      .filter((error) => error.type === type)
+      .map(({ request: { year, quarter } }) => termName(year, quarter));
+  const offline = names("offline");
+  return offline.length > 0 ? offlineMessage(offline) : noDataMessage(names("unavailable"));
 }
 
 type NoticeProps = {
@@ -55,12 +55,8 @@ export function Notice({
       : errors.length > 0
       ? displayError(errors)
       : holiday
-      ? `UCSD is closed today for ${holiday}. No classes are scheduled. Select another date to view classroom availability.`
-      : season === "WI"
-      ? "Winter break."
-      : season === "SP"
-      ? "Spring break."
-      : "Summer break."
+      ? holidayMessage(holiday)
+      : breakMessage(season)
   );
 
   return (

@@ -20,7 +20,7 @@ export function TimePickerButton({ open, onToggle }: TimePickerButtonProps) {
       aria-expanded={open}
     >
       <span>▦</span>
-      {open ? "Hide Time Picker" : "Find a Room at That Time"}
+      {open ? "Hide Time Picker" : "Find a Free Room with the Time Picker"}
     </button>
   );
 }
