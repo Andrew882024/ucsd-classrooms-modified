@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from "react";
-import { isMeetingOngoing, useMoment } from "../../lib/moment-context";
-import { Meeting, Section, Course } from "../../lib/section-types";
+import { useMoment } from "../../lib/moment-context";
+import { Course } from "../../lib/section-types";
 import { Term } from "../../lib/TermCache";
 import { ClearIcon } from "../shared/CloseIcon";
 import { View } from "../../lib/View";
@@ -214,18 +214,17 @@ function search(data: SearchData, query: string): SearchResults {
 }
 
 export type SearchResultsProps = {
-  terms: Term[];
   query: string;
   data: SearchData;
   index: number | null;
-  ongoingOnly: boolean;
+  /** Shown when nothing matches the query. */
+  emptyMessage: string;
 };
 export function SearchResults({
-  terms,
   query,
   data,
   index,
-  ongoingOnly,
+  emptyMessage,
 }: SearchResultsProps) {
   const results = useMemo(
     () => search(data, query.toLowerCase()),
@@ -240,15 +239,7 @@ export function SearchResults({
     if (query === "") {
       return null;
     } else {
-      return (
-        <p className="no-results">
-          {ongoingOnly
-            ? "No courses with ongoing lectures match your search query."
-            : `No results from ${terms
-                .map(({ year, quarter }) => termName(year, quarter))
-                .join(" nor ")}.`}
-        </p>
-      );
+      return <p className="no-results">{emptyMessage}</p>;
     }
   }
   return (
@@ -321,7 +312,6 @@ export type SearchBarProps = {
   buildings: string[];
   showResults: boolean;
   onSearch: (showResults: boolean) => void;
-  visible: boolean;
 };
 export function SearchBar({
   state,
@@ -330,15 +320,40 @@ export function SearchBar({
   buildings,
   showResults,
   onSearch,
-  visible,
 }: SearchBarProps) {
-  const moment = useMoment();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const [ongoingOnly, setOngoingOnly] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
 
+  const moment = useMoment();
   const loaded = state.type === "loaded" && state.termId === termId;
+
+  const names = terms.map(({ year, quarter }) => termName(year, quarter));
+
+  // Days with nothing to search: a holiday, a break between quarters, or a
+  // quarter we have no data for. Typing shows this instead of results.
+  const pickAnotherDate = "Use the time picker to choose another date.";
+  const holiday = moment.isHoliday ? moment.holidays[moment.date.id] : null;
+  const season = moment.currentTerm.season;
+  const breakName =
+    season === "WI" ? "winter break" : season === "SP" ? "spring break" : "summer break";
+  const noDataMessage = holiday
+    ? `${holiday} is a campus holiday, so there's no schedule for this day. ${pickAnotherDate}`
+    : terms.length === 0
+    ? `It's ${breakName}, so there's no schedule for this day. ${pickAnotherDate}`
+    : loaded &&
+      state.type === "loaded" &&
+      state.data.courses.length === 0 &&
+      state.offline.length === 0
+    ? `We don't have schedule data for ${names.join(" and ")}. ${pickAnotherDate}`
+    : null;
+
+  // What to say when there is data but the search finds nothing
+  const emptyMessage =
+    loaded && state.type === "loaded" && state.offline.length > 0
+      ? `Couldn't load schedules for ${names.join(" and ")}.`
+      : `No results from ${names.join(" nor ")}.`;
+  const showingResults = showResults && query !== "" && (loaded || !!noDataMessage);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -371,8 +386,8 @@ export function SearchBar({
           selected.click();
         }
       }}
-      className={`search-wrapper ${visible ? "" : "hide-search"} ${
-        loaded && showResults && query !== "" ? "showing-results" : ""
+      className={`search-wrapper ${
+        showingResults ? "showing-results" : ""
       }`}
     >
       <label className="search-bar">
@@ -426,44 +441,19 @@ export function SearchBar({
           </button>
         )}
       </label>
-      {loaded && showResults && (
-        <SearchResults
-          terms={terms}
-          query={query}
-          data={
-            ongoingOnly
-              ? {
-                  courses: state.data.courses.filter((course) =>
-                    course.groups.some((group) => {
-                      const test = (meeting: Meeting | Section) =>
-                        (meeting.type === "LE" || meeting.type === "SE") &&
-                        isMeetingOngoing(meeting, moment);
-                      return (
-                        group.meetings.some(test) || group.sections.some(test)
-                      );
-                    })
-                  ),
-                  professors: [],
-                  buildings: [],
-                }
-              : { ...state.data, buildings }
-          }
-          index={index}
-          ongoingOnly={ongoingOnly}
-        />
+      {showingResults && noDataMessage ? (
+        <p className="no-results">{noDataMessage}</p>
+      ) : (
+        loaded &&
+        showResults && (
+          <SearchResults
+            query={query}
+            data={{ ...state.data, buildings }}
+            index={index}
+            emptyMessage={emptyMessage}
+          />
+        )
       )}
-      <label
-        className={`ongoing-only ${showResults ? "show-ongoing-only" : ""}`}
-      >
-        <input
-          type="checkbox"
-          checked={ongoingOnly}
-          onChange={(e) => {
-            setOngoingOnly(e.currentTarget.checked);
-          }}
-        />
-        Ongoing lectures only
-      </label>
     </form>
   );
 }

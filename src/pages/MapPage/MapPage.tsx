@@ -269,6 +269,18 @@ export function MapPage({ title }: MapPageProps) {
     return courses;
   }
 
+  // If the date moves to another quarter while search results are open,
+  // load that quarter's search data so the results don't show the old one
+  useEffect(() => {
+    if (
+      showResults &&
+      searchState.type === "loaded" &&
+      searchState.termId !== termId
+    ) {
+      loadTerms(terms, termId);
+    }
+  });
+
   const handleView_s = useStableCallback(async (view: ViewWithTerm) => {
     setRealTime(view.term === null);
     setMoment(fromViewTerm(view.term));
@@ -392,26 +404,13 @@ export function MapPage({ title }: MapPageProps) {
               loadTerms(terms, termId);
             }
           }}
-          visible={!noticeVisible}
         />
 
         <TimePickerButton
           open={showDatePanel}
           onToggle={() => setShowDatePanel(!showDatePanel)}
         />
-        </div>
-
-        <ResultModal view={modalView} open={modal !== null} />
-        <HolidayModal holiday={state?.holiday} />
-        <div
-          className={`corner ${
-            buildingPanelVisible ? "bottom-panel-open" : ""
-          } ${datePanelVisible ? "date-panel-open" : ""}`}
-        >
-         
-          <CurrentTime selectedRange={selectedRange} />
-          <TermStatus statuses={state?.status} />
-        </div>
+        {/* In the same column as its button, so it sits right below it */}
         <TimePicker
           date={moment.date}
           onSelection={(range: TimeRange) => {
@@ -465,6 +464,19 @@ export function MapPage({ title }: MapPageProps) {
           } ${noticeVisible ? "date-time-panel-notice-visible" : ""}`}
           onClose={() => setShowDatePanel(false)}
         />
+        </div>
+
+        <ResultModal view={modalView} open={modal !== null} />
+        <HolidayModal holiday={state?.holiday} />
+        <div
+          className={`corner ${
+            buildingPanelVisible ? "bottom-panel-open" : ""
+          } ${datePanelVisible ? "date-panel-open" : ""}`}
+        >
+         
+          <CurrentTime selectedRange={selectedRange} />
+          <TermStatus statuses={state?.status} />
+        </div>
         <div className="buildings-wrapper">
           <Notice
             visible={noticeVisible}

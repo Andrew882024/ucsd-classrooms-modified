@@ -1655,10 +1655,6 @@ input[type="checkbox"]:checked:hover {
   display: flex;
   flex-direction: column;
 }
-.hide-search {
-  visibility: hidden;
-  opacity: 0;
-}
 .search-bar {
   display: flex;
   padding-left: 8px;
@@ -1675,16 +1671,6 @@ input[type="checkbox"]:checked:hover {
   padding: 0;
   border-top-right-radius: 10px;
 }
-.ongoing-only {
-  display: none;
-  padding: 10px;
-  font-family: var(--normal);
-  gap: 10px;
-}
-.show-ongoing-only,
-.search-wrapper:focus-within .ongoing-only {
-  display: flex;
-}
 .no-results,
 .results {
   border-top: 1px solid var(--line);
@@ -1692,7 +1678,6 @@ input[type="checkbox"]:checked:hover {
 .no-results {
   font-family: var(--normal);
   padding: 10px;
-  padding-bottom: 0;
   color: var(--secondary);
 }
 .results {
@@ -1755,9 +1740,6 @@ input[type="checkbox"]:checked:hover {
   .showing-results .search-bar,
   .result-heading,
   .no-results,
-  .ongoing-only {
-    margin: 0 10px;
-  }
   .result {
     padding: 5px 20px;
   }
@@ -2555,6 +2537,45 @@ input[type="checkbox"]:checked:hover {
     left: 10px;
     right: 10px;
     width: auto;
+  }
+}
+
+/* The time picker is in the same column as the search bar and its button, so
+   it moves down when the search box grows instead of overlapping it. The
+   column fills the screen height; its empty part lets map clicks through. */
+.left-controls {
+  bottom: 20px;
+  pointer-events: none;
+}
+.left-controls > * {
+  pointer-events: auto;
+}
+.left-controls .search-wrapper {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* While the time picker is open, long search results scroll inside the top
+   half so the picker keeps the bottom half */
+.left-controls:has(.date-time-panel.calendar-open:not(.date-time-panel-hidden))
+  .search-wrapper {
+  max-height: 45%;
+}
+.left-controls .date-time-panel.calendar-open {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 690px) {
+  .left-controls {
+    bottom: 10px;
   }
 }
 
